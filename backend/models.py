@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Optional
 from pydantic import BaseModel
 
 
@@ -30,9 +29,9 @@ class TestResult(BaseModel):
 class ScanRequest(BaseModel):
     target_url: str
     api_key: str = ""
-    categories: Optional[list[str]] = None  # None = run all
+    categories: list[str] | None = None  # None = run all
 
 
 class ScanScore(BaseModel):
-    categories: dict[str, dict]
+    categories: dict[str, dict[str, float]]
     overall: float

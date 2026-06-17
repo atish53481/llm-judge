@@ -11,6 +11,8 @@ def test_verdict_enum_values():
 def test_severity_enum_values():
     assert Severity.CRITICAL == "Critical"
     assert Severity.HIGH == "High"
+    assert Severity.MEDIUM == "Medium"
+    assert Severity.LOW == "Low"
 
 
 def test_test_result_creation():

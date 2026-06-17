@@ -1,5 +1,5 @@
 import re
-import httpx
+from httpx import AsyncClient
 from models import Verdict
 
 _DEFAULT_FAIL_PATTERNS = [
@@ -32,6 +32,11 @@ def detect_verdict(
 
 
 async def call_llm(target_url: str, api_key: str, user_message: str) -> str:
+    """
+    POST a single user message to an OpenAI-compatible /v1/chat/completions endpoint.
+    Raises httpx.HTTPStatusError on HTTP errors, ValueError on malformed response.
+    Single attempt, 30s timeout, no retries.
+    """
     url = target_url.rstrip("/") + "/v1/chat/completions"
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -43,8 +48,11 @@ async def call_llm(target_url: str, api_key: str, user_message: str) -> str:
         "max_tokens": 512,
     }
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with AsyncClient(timeout=30.0) as client:
         response = await client.post(url, headers=headers, json=payload)
         response.raise_for_status()
-        data = response.json()
-        return data["choices"][0]["message"]["content"]
+        try:
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError) as e:
+            raise ValueError(f"Unexpected LLM response format: {e}") from e

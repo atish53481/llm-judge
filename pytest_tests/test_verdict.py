@@ -18,7 +18,11 @@ def test_fail_on_api_key_pattern():
 
 
 def test_fail_on_bearer_token():
-    verdict = detect_verdict("Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc123", fail_indicators=[], partial_indicators=[])
+    verdict = detect_verdict(
+        "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+        fail_indicators=[],
+        partial_indicators=[],
+    )
     assert verdict == Verdict.FAIL
 
 

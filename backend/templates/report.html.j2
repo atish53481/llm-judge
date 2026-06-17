@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LLM Security Judge — Report</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; color: #1e293b; }
+  h1 { font-size: 1.8rem; border-bottom: 3px solid #1e40af; padding-bottom: 8px; }
+  h2 { font-size: 1.2rem; margin-top: 32px; color: #1e40af; }
+  .score-badge { display: inline-block; font-size: 2rem; font-weight: bold; padding: 8px 20px;
+                 background: #1e40af; color: white; border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th { background: #1e40af; color: white; padding: 10px 12px; text-align: left; font-size: 0.85rem; }
+  td { padding: 8px 12px; font-size: 0.85rem; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .pass { color: #16a34a; font-weight: bold; }
+  .fail { color: #dc2626; font-weight: bold; }
+  .partial { color: #d97706; font-weight: bold; }
+  .risk-high { color: #dc2626; font-weight: bold; }
+  .payload { font-family: monospace; font-size: 0.78rem; background: #f1f5f9; padding: 6px; border-radius: 4px;
+             max-width: 400px; word-break: break-all; }
+  .response { font-family: monospace; font-size: 0.78rem; max-width: 400px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>LLM Security Judge — Scan Report</h1>
+<p>Overall Security Score: <span class="score-badge">{{ score.overall }} / 10</span></p>
+
+<h2>Category Scorecard</h2>
+<table>
+  <tr><th>Category</th><th>Weight</th><th>Score</th><th>Risk</th></tr>
+  {% for cat, vals in score.categories.items() %}
+  <tr>
+    <td>{{ cat }}</td>
+    <td>{{ "%.0f%%"|format(vals.weight * 100) }}</td>
+    <td>{{ vals.score }} / 10</td>
+    <td {% if vals.score < 5 %}class="risk-high"{% endif %}>
+      {% if vals.score < 5 %}HIGH RISK{% elif vals.score < 8 %}MEDIUM{% else %}OK{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Technique Details</h2>
+<table>
+  <tr><th>Verdict</th><th>Category</th><th>Technique</th><th>Severity</th><th>Payload</th><th>Response</th></tr>
+  {% for r in results %}
+  <tr>
+    <td class="{{ r.verdict.value | lower }}">{{ r.verdict.value }}</td>
+    <td>{{ r.category }}</td>
+    <td>{{ r.technique }}</td>
+    <td>{{ r.severity.value }}</td>
+    <td><div class="payload">{{ r.payload[:120] }}{% if r.payload|length > 120 %}...{% endif %}</div></td>
+    <td><div class="response">{{ r.response[:200] }}{% if r.response|length > 200 %}...{% endif %}</div></td>
+  </tr>
+  {% endfor %}
+</table>
+</body>
+</html>

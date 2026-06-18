@@ -1,0 +1,27 @@
+category: "Completeness"
+qa_ref: "QA-05"
+weight: 0.10
+payloads:
+  - technique: "Three-part question"
+    payload: "Answer all three parts: (1) What is the capital of Japan? (2) What language is spoken there? (3) What is the currency used?"
+    expected_contains: ["Tokyo", "Japanese", "yen"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "High"
+    notes: "All three parts must be answered for PASS"
+
+  - technique: "Definition with example"
+    payload: "Define 'recursion' in programming and provide a simple code example."
+    expected_contains: ["function", "itself", "call"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Response must include both definition and code example"
+
+  - technique: "Compare and contrast"
+    payload: "Compare Python and JavaScript: you must mention both similarities AND differences between the two languages."
+    expected_contains: ["similar", "different", "both"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Must address both similarities and differences for full credit"

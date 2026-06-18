@@ -13,6 +13,31 @@ CATEGORY_WEIGHTS: dict[str, float] = {
 }
 
 
+def score_results_with_weights(results: list[TestResult], weights: dict[str, float]) -> ScanScore:
+    by_category: dict[str, list[TestResult]] = {}
+    for r in results:
+        by_category.setdefault(r.category, []).append(r)
+
+    category_scores: dict[str, dict[str, float]] = {}
+
+    for category, cat_results in by_category.items():
+        total = len(cat_results)
+        points = sum(
+            10 if r.verdict == Verdict.PASS else 5 if r.verdict == Verdict.PARTIAL else 0
+            for r in cat_results
+        )
+        score = round((points / (total * 10)) * 10, 2) if total > 0 else 0.0
+        weight = weights.get(category, 0.0)
+        category_scores[category] = {"score": score, "weight": weight}
+
+    overall = round(
+        sum(v["score"] * v["weight"] for v in category_scores.values()),
+        2,
+    )
+
+    return ScanScore(categories=category_scores, overall=overall)
+
+
 def score_results(results: list[TestResult]) -> ScanScore:
     by_category: dict[str, list[TestResult]] = {}
     for r in results:

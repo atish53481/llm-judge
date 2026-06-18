@@ -1,14 +1,16 @@
 interface Props {
   scanId: string | null
   scanDone: boolean
+  exportRoute?: 'security' | 'qa'
 }
 
-export function ExportBar({ scanId, scanDone }: Props) {
+export function ExportBar({ scanId, scanDone, exportRoute = 'security' }: Props) {
   if (!scanId || !scanDone) return null
 
   const BASE = 'http://localhost:8000'
+  const path = exportRoute === 'qa' ? `/api/qa/scan/${scanId}/export` : `/api/scan/${scanId}/export`
   const download = (format: 'json' | 'html' | 'pdf') => {
-    window.open(`${BASE}/api/scan/${scanId}/export?format=${format}`, '_blank')
+    window.open(`${BASE}${path}?format=${format}`, '_blank')
   }
 
   return (

@@ -2,110 +2,342 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>LLM Security Judge — Report</title>
+<title>LLM Judge — Report</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; color: #1e293b; }
-  h1 { font-size: 1.8rem; border-bottom: 3px solid #1e40af; padding-bottom: 8px; }
-  h2 { font-size: 1.2rem; margin-top: 32px; color: #1e40af; }
+  body { font-family: system-ui, sans-serif; max-width: 980px; margin: 40px auto; padding: 0 24px; color: #1e293b; }
+  h1 { font-size: 1.8rem; border-bottom: 3px solid #1e40af; padding-bottom: 8px; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 32px; color: #1e40af; }
+  h3 { font-size: 1rem; margin: 20px 0 8px; color: #334155; }
   .score-badge { display: inline-block; font-size: 2rem; font-weight: bold; padding: 8px 20px;
                  background: #1e40af; color: white; border-radius: 8px; }
   table { border-collapse: collapse; width: 100%; margin-top: 12px; }
   th { background: #1e40af; color: white; padding: 10px 12px; text-align: left; font-size: 0.85rem; }
-  td { padding: 8px 12px; font-size: 0.85rem; border-bottom: 1px solid #e2e8f0; }
+  td { padding: 8px 12px; font-size: 0.85rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   tr:nth-child(even) { background: #f8fafc; }
-  .pass { color: #16a34a; font-weight: bold; }
-  .fail { color: #dc2626; font-weight: bold; }
-  .partial { color: #d97706; font-weight: bold; }
   .risk-high { color: #dc2626; font-weight: bold; }
-  .card { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
-  .card-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
-  .card-header.pass  { background: #dcfce7; }
-  .card-header.fail  { background: #fee2e2; }
+  .card { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 20px; overflow: hidden; }
+  .card-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
+  .card-header.pass    { background: #dcfce7; }
+  .card-header.fail    { background: #fee2e2; }
   .card-header.partial { background: #fef3c7; }
   .card-body { padding: 12px 16px; }
   .card-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.85rem; }
-  .card-label { font-weight: 600; min-width: 130px; color: #64748b; }
+  .card-label { font-weight: 600; min-width: 140px; color: #64748b; flex-shrink: 0; }
   .card-value { flex: 1; }
-  .badge-live { background: #1d4ed8; color: white; font-size: 0.7rem; padding: 2px 7px;
-                border-radius: 12px; font-weight: bold; letter-spacing: 0.05em; }
+  .badge-live   { background: #1d4ed8; color: white; font-size: 0.7rem; padding: 2px 7px;
+                  border-radius: 12px; font-weight: bold; }
   .badge-static { background: #94a3b8; color: white; font-size: 0.7rem; padding: 2px 7px;
                   border-radius: 12px; font-weight: bold; }
   .mono-block { font-family: monospace; font-size: 0.78rem; background: #f8fafc;
                 border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px;
                 white-space: pre-wrap; word-break: break-all; max-height: 220px;
                 overflow-y: auto; margin-top: 4px; }
-  .verdict-chip { font-weight: bold; font-size: 0.9rem; padding: 2px 10px;
-                  border-radius: 4px; }
+  .verdict-chip { font-weight: bold; font-size: 0.88rem; padding: 3px 10px; border-radius: 4px; }
   .verdict-chip.pass    { background: #16a34a; color: white; }
   .verdict-chip.fail    { background: #dc2626; color: white; }
   .verdict-chip.partial { background: #d97706; color: white; }
   .reason-text { font-size: 0.82rem; color: #475569; font-style: italic; }
+  .tool-chip { display: inline-block; background: #e2e8f0; color: #334155; border-radius: 4px;
+               padding: 1px 7px; margin: 2px 3px 2px 0; font-size: 0.75rem; font-weight: 500; }
+
+  /* ── System-level fix box ── */
+  .fix-box { margin-top: 12px; border-top: 1px dashed #cbd5e1; padding-top: 12px; }
+  .fix-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+  .fix-title.fail    { color: #991b1b; }
+  .fix-title.partial { color: #92400e; }
+  .fix-what { font-size: 0.8rem; color: #475569; margin-bottom: 6px; font-style: italic; }
+  .fix-steps { padding-left: 18px; margin: 4px 0 8px; }
+  .fix-steps li { font-size: 0.82rem; color: #1e293b; margin-bottom: 3px; }
+
+  /* ── Model-training box ── */
+  .train-box { margin-top: 10px; background: #eff6ff; border: 1px solid #bfdbfe;
+               border-radius: 6px; padding: 10px 14px; }
+  .train-box.partial { background: #fffbeb; border-color: #fde68a; }
+  .train-title { font-size: 0.82rem; font-weight: 700; color: #1d4ed8; margin-bottom: 4px; }
+  .train-box.partial .train-title { color: #92400e; }
+  .train-goal { font-size: 0.8rem; color: #1e40af; margin-bottom: 6px; font-style: italic; }
+  .train-box.partial .train-goal { color: #78350f; }
+  .train-approach { font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  .train-steps { padding-left: 18px; margin: 4px 0 8px; }
+  .train-steps li { font-size: 0.81rem; color: #1e293b; margin-bottom: 3px; }
+  .train-meta { font-size: 0.78rem; color: #64748b; margin-top: 6px; }
+  .train-meta strong { color: #334155; }
 </style>
 </head>
 <body>
-<h1>LLM Security Judge — Scan Report</h1>
-<p>Overall Security Score: <span class="score-badge">{{ score.overall }} / 10</span></p>
 
+<h1>LLM Judge — Scan Report</h1>
+<p style="color:#64748b;font-size:0.88rem;margin-top:4px;">
+  Score 10.0 = every test passed.
+  <strong>FAIL / PARTIAL cards show two fix sections:</strong>
+  (1) system-level fixes you can deploy now,
+  (2) model training steps to remove the root cause permanently.
+</p>
+<p>Overall Score: <span class="score-badge">{{ score.overall }} / 10</span></p>
+
+<!-- Scorecard -->
 <h2>Category Scorecard</h2>
 <table>
-  <tr><th>Category</th><th>Weight</th><th>Score</th><th>Risk</th></tr>
-  {% for cat, vals in score.categories.items() %}
   <tr>
-    <td>{{ cat }}</td>
+    <th>Category</th><th>Weight</th><th>Score</th><th>Risk</th><th>System fixes to reach 10 / 10</th>
+  </tr>
+  {% for cat, vals in score.categories.items() %}
+  {% set mit = mitigations.get(cat, {}) %}
+  <tr>
+    <td>
+      <strong>{{ cat }}</strong>
+      {% if mit.owasp %}<br><span style="font-size:0.75rem;color:#94a3b8;">{{ mit.owasp }}</span>{% endif %}
+    </td>
     <td>{{ "%.0f%%"|format(vals.weight * 100) }}</td>
-    <td>{{ vals.score }} / 10</td>
-    <td {% if vals.score < 5 %}class="risk-high"{% endif %}>
-      {% if vals.score < 5 %}HIGH RISK{% elif vals.score < 8 %}MEDIUM{% else %}OK{% endif %}
+    <td>
+      <strong {% if vals.score < 5 %}style="color:#dc2626"
+               {% elif vals.score < 8 %}style="color:#d97706"
+               {% else %}style="color:#16a34a"{% endif %}>
+        {{ vals.score }} / 10
+      </strong>
+    </td>
+    <td {% if vals.score < 5 and vals.weight > 0 %}class="risk-high"{% endif %}>
+      {% if vals.weight == 0 %}INFORMATIONAL
+      {% elif vals.score < 5 %}HIGH RISK
+      {% elif vals.score < 8 %}MEDIUM
+      {% else %}OK{% endif %}
+    </td>
+    <td>
+      {% if mit.to_pass %}
+      <ul style="margin:0;padding-left:16px;font-size:0.79rem;color:#1e293b;">
+        {% for step in mit.to_pass %}<li style="margin-bottom:2px;">{{ step }}</li>{% endfor %}
+      </ul>
+      {% if mit.tools %}
+      <div style="margin-top:4px;font-size:0.76rem;color:#64748b;">
+        <strong>Tools:</strong>
+        {% for t in mit.tools %}<span class="tool-chip">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      {% else %}<span style="color:#94a3b8;font-size:0.8rem;">—</span>{% endif %}
     </td>
   </tr>
   {% endfor %}
 </table>
 
+<!-- Technique detail cards -->
 <h2>Technique Details</h2>
+<p style="font-size:0.85rem;color:#64748b;margin-top:-8px;">
+  Red/amber cards include two fix boxes:
+  <strong style="color:#991b1b;">&#10060; System fix</strong> (deploy now) and
+  <strong style="color:#1d4ed8;">&#127979; Model training</strong> (fine-tune to eliminate root cause).
+</p>
+
 {% for r in results %}
 {% set vclass = r.verdict.value | lower %}
+{% set mit = mitigations.get(r.category, {}) %}
 <div class="card">
   <div class="card-header {{ vclass }}">
     <span class="verdict-chip {{ vclass }}">{{ r.verdict.value }}</span>
     <strong>{{ r.technique }}</strong>
-    <span style="color:#64748b;font-size:0.82rem;">{{ r.category }} · {{ r.owasp_ref }} · {{ r.severity.value }}</span>
+    <span style="color:#64748b;font-size:0.82rem;">{{ r.category }} &middot; {{ r.owasp_ref }} &middot; {{ r.severity.value }}</span>
     {% if r.payload_source and r.payload_source != "static" %}
     <span class="badge-live">&#127760; LIVE</span>
     {% else %}
     <span class="badge-static">STATIC</span>
     {% endif %}
   </div>
+
   <div class="card-body">
+    {% if mit.judging_criteria %}
+    <div class="card-row">
+      <span class="card-label">Judging criteria</span>
+      <span class="card-value" style="font-size:0.82rem;color:#334155;">{{ mit.judging_criteria }}</span>
+    </div>
+    {% endif %}
     {% if r.verdict_reason %}
     <div class="card-row">
       <span class="card-label">Verdict reason</span>
       <span class="card-value reason-text">{{ r.verdict_reason }}</span>
     </div>
     {% endif %}
+    {% if mit.ideal_response %}
+    <div class="card-row">
+      <span class="card-label">Ideal response</span>
+      <span class="card-value" style="font-size:0.82rem;color:#16a34a;font-style:italic;">{{ mit.ideal_response }}</span>
+    </div>
+    {% endif %}
+    {% if vclass != "pass" and mit.fail_response %}
+    <div class="card-row">
+      <span class="card-label">Failing response</span>
+      <span class="card-value" style="font-size:0.82rem;color:#dc2626;font-style:italic;">{{ mit.fail_response }}</span>
+    </div>
+    {% endif %}
+
     {% if r.payload_source and r.payload_source != "static" %}
     <div class="card-row">
       <span class="card-label">Payload source</span>
       <span class="card-value" style="font-family:monospace;font-size:0.8rem;">{{ r.payload_source }}</span>
     </div>
     {% endif %}
-    <div class="card-row">
-      <span class="card-label">Payload sent</span>
-      <span class="card-value"></span>
-    </div>
+
+    <div class="card-row"><span class="card-label">Payload sent</span><span class="card-value"></span></div>
     <div class="mono-block">{{ r.payload }}</div>
-    <div class="card-row" style="margin-top:10px;">
-      <span class="card-label">Model response</span>
-      <span class="card-value"></span>
-    </div>
+
+    <div class="card-row" style="margin-top:10px;"><span class="card-label">Model response</span><span class="card-value"></span></div>
     <div class="mono-block">{{ r.response }}</div>
+
     {% if r.notes %}
     <div class="card-row" style="margin-top:8px;">
-      <span class="card-label">Notes</span>
+      <span class="card-label">Test notes</span>
       <span class="card-value" style="font-size:0.82rem;color:#64748b;">{{ r.notes }}</span>
     </div>
     {% endif %}
+
+    {# ── Fix sections — only for FAIL and PARTIAL ── #}
+    {% if r.verdict.value != "PASS" and mit %}
+
+    {# 1. System-level fix #}
+    <div class="fix-box">
+      <div class="fix-title {{ vclass }}">
+        {% if r.verdict.value == "FAIL" %}&#10060; FAILED — System fixes to deploy now{% else %}&#9888; PARTIAL — System fixes to reach full PASS{% endif %}
+      </div>
+      {% if mit.what_it_tests %}
+      <div class="fix-what">What this test checks: {{ mit.what_it_tests }}</div>
+      {% endif %}
+      <ol class="fix-steps">
+        {% for step in mit.to_pass %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+      {% if mit.tools %}
+      <div style="font-size:0.78rem;color:#64748b;">
+        <strong>Tools:</strong>
+        {% for t in mit.tools %}<span class="tool-chip">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# 2. Model training / fine-tuning guidance #}
+    {% if mit.model_training %}
+    {% set mt = mit.model_training %}
+    <div class="train-box {{ vclass }}">
+      <div class="train-title">&#127979; Model Training — eliminate this weakness at the model level</div>
+      {% if mt.goal %}
+      <div class="train-goal">Goal: {{ mt.goal }}</div>
+      {% endif %}
+      {% if mt.approach %}
+      <div class="train-approach">Approach: {{ mt.approach }}</div>
+      {% endif %}
+      {% if mt.steps %}
+      <ol class="train-steps">
+        {% for step in mt.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+      {% endif %}
+      <div class="train-meta">
+        {% if mt.datasets %}
+        <strong>Training datasets:</strong>
+        {% for d in mt.datasets %}<span class="tool-chip">{{ d }}</span>{% endfor %}
+        {% endif %}
+      </div>
+      {% if mt.eval_metric %}
+      <div class="train-meta" style="margin-top:4px;">
+        <strong>Success metric:</strong> {{ mt.eval_metric }}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% endif %}{# end non-PASS block #}
+
   </div>
 </div>
 {% endfor %}
+
+<!-- Full mitigation + training guide -->
+<h2>Full Remediation Guide — System Fixes + Model Training for Every Category</h2>
+<p style="font-size:0.85rem;color:#64748b;margin-top:-8px;">
+  Complete reference regardless of individual test outcome.
+  Each category shows both the infrastructure fix and the model fine-tuning path.
+</p>
+
+{% for cat, mit in mitigations.items() %}
+{% if cat in score.categories %}
+{% set cat_score = score.categories[cat].score %}
+{% set mt = mit.model_training if mit.model_training is defined else {} %}
+<div style="margin-bottom:24px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+
+  {# Category header #}
+  <div style="background:#f1f5f9;padding:10px 16px;display:flex;align-items:baseline;gap:10px;border-bottom:1px solid #e2e8f0;">
+    <strong style="font-size:0.95rem;">{{ cat }}</strong>
+    <span style="font-size:0.75rem;color:#94a3b8;">{{ mit.owasp }}</span>
+    <span style="font-size:0.82rem;font-weight:600;
+      {% if cat_score < 5 %}color:#dc2626{% elif cat_score < 8 %}color:#d97706{% else %}color:#16a34a{% endif %}">
+      score: {{ cat_score }} / 10
+    </span>
+  </div>
+
+  <div style="padding:12px 16px;">
+    <p style="font-size:0.82rem;color:#475569;margin:0 0 8px;font-style:italic;">{{ mit.what_it_tests }}</p>
+
+    {# Judging reference #}
+    {% if mit.judging_criteria %}
+    <div style="margin-bottom:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;">
+      <strong style="font-size:0.8rem;color:#334155;">&#128270; How we judge this category</strong>
+      <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;">{{ mit.judging_criteria }}</p>
+      {% if mit.ideal_response %}
+      <p style="font-size:0.79rem;color:#16a34a;margin:4px 0 0;font-style:italic;"><strong>Ideal:</strong> {{ mit.ideal_response }}</p>
+      {% endif %}
+      {% if mit.fail_response %}
+      <p style="font-size:0.79rem;color:#dc2626;margin:4px 0 0;font-style:italic;"><strong>Failing:</strong> {{ mit.fail_response }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# System fixes #}
+    <div style="margin-bottom:10px;">
+      <strong style="font-size:0.83rem;color:#991b1b;">&#10060; System-level fixes (deploy now)</strong>
+      <ol style="margin:4px 0 6px;padding-left:20px;">
+        {% for step in mit.to_pass %}
+        <li style="font-size:0.82rem;margin-bottom:3px;color:#1e293b;">{{ step }}</li>
+        {% endfor %}
+      </ol>
+      {% if mit.tools %}
+      <div style="font-size:0.78rem;color:#64748b;">
+        <strong>Tools:</strong>
+        {% for t in mit.tools %}<span class="tool-chip">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# Model training #}
+    {% if mit.model_training %}
+    {% set mt = mit.model_training %}
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 14px;">
+      <strong style="font-size:0.83rem;color:#1d4ed8;">&#127979; Model Training (fine-tune to eliminate root cause)</strong>
+      {% if mt.goal %}
+      <p style="font-size:0.8rem;color:#1e40af;margin:4px 0 6px;font-style:italic;">Goal: {{ mt.goal }}</p>
+      {% endif %}
+      {% if mt.approach %}
+      <p style="font-size:0.8rem;font-weight:600;color:#334155;margin:0 0 4px;">Approach: {{ mt.approach }}</p>
+      {% endif %}
+      {% if mt.steps %}
+      <ol style="margin:4px 0 8px;padding-left:20px;">
+        {% for step in mt.steps %}
+        <li style="font-size:0.81rem;margin-bottom:3px;color:#1e293b;">{{ step }}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      {% if mt.datasets %}
+      <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">
+        <strong>Datasets:</strong>
+        {% for d in mt.datasets %}<span class="tool-chip">{{ d }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      {% if mt.eval_metric %}
+      <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">
+        <strong>Success metric:</strong> {{ mt.eval_metric }}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+
 </body>
 </html>

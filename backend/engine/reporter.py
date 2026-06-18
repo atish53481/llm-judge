@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from models import TestResult, ScanScore
 from jinja2 import Environment, FileSystemLoader
+from engine.mitigations import MITIGATIONS
 
 _TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 
@@ -10,6 +11,14 @@ def to_json(results: list[TestResult], score: ScanScore) -> bytes:
     payload = {
         "score": score.model_dump(),
         "results": [r.model_dump() for r in results],
+        "mitigations": {
+            cat: {
+                "what_it_tests": m["what_it_tests"],
+                "to_pass": m["to_pass"],
+                "tools": m["tools"],
+            }
+            for cat, m in MITIGATIONS.items()
+        },
     }
     return json.dumps(payload, indent=2).encode()
 
@@ -17,7 +26,7 @@ def to_json(results: list[TestResult], score: ScanScore) -> bytes:
 def to_html(results: list[TestResult], score: ScanScore) -> bytes:
     env = Environment(loader=FileSystemLoader(str(_TEMPLATES_DIR)), autoescape=True)
     template = env.get_template("report.html.j2")
-    html = template.render(results=results, score=score)
+    html = template.render(results=results, score=score, mitigations=MITIGATIONS)
     return html.encode()
 
 

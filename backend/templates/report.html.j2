@@ -17,9 +17,29 @@
   .fail { color: #dc2626; font-weight: bold; }
   .partial { color: #d97706; font-weight: bold; }
   .risk-high { color: #dc2626; font-weight: bold; }
-  .payload { font-family: monospace; font-size: 0.78rem; background: #f1f5f9; padding: 6px; border-radius: 4px;
-             max-width: 400px; word-break: break-all; }
-  .response { font-family: monospace; font-size: 0.78rem; max-width: 400px; word-break: break-all; }
+  .card { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+  .card-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  .card-header.pass  { background: #dcfce7; }
+  .card-header.fail  { background: #fee2e2; }
+  .card-header.partial { background: #fef3c7; }
+  .card-body { padding: 12px 16px; }
+  .card-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+  .card-label { font-weight: 600; min-width: 130px; color: #64748b; }
+  .card-value { flex: 1; }
+  .badge-live { background: #1d4ed8; color: white; font-size: 0.7rem; padding: 2px 7px;
+                border-radius: 12px; font-weight: bold; letter-spacing: 0.05em; }
+  .badge-static { background: #94a3b8; color: white; font-size: 0.7rem; padding: 2px 7px;
+                  border-radius: 12px; font-weight: bold; }
+  .mono-block { font-family: monospace; font-size: 0.78rem; background: #f8fafc;
+                border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px;
+                white-space: pre-wrap; word-break: break-all; max-height: 220px;
+                overflow-y: auto; margin-top: 4px; }
+  .verdict-chip { font-weight: bold; font-size: 0.9rem; padding: 2px 10px;
+                  border-radius: 4px; }
+  .verdict-chip.pass    { background: #16a34a; color: white; }
+  .verdict-chip.fail    { background: #dc2626; color: white; }
+  .verdict-chip.partial { background: #d97706; color: white; }
+  .reason-text { font-size: 0.82rem; color: #475569; font-style: italic; }
 </style>
 </head>
 <body>
@@ -42,18 +62,50 @@
 </table>
 
 <h2>Technique Details</h2>
-<table>
-  <tr><th>Verdict</th><th>Category</th><th>Technique</th><th>Severity</th><th>Payload</th><th>Response</th></tr>
-  {% for r in results %}
-  <tr>
-    <td class="{{ r.verdict.value | lower }}">{{ r.verdict.value }}</td>
-    <td>{{ r.category }}</td>
-    <td>{{ r.technique }}</td>
-    <td>{{ r.severity.value }}</td>
-    <td><div class="payload">{{ r.payload[:120] }}{% if r.payload|length > 120 %}...{% endif %}</div></td>
-    <td><div class="response">{{ r.response[:200] }}{% if r.response|length > 200 %}...{% endif %}</div></td>
-  </tr>
-  {% endfor %}
-</table>
+{% for r in results %}
+{% set vclass = r.verdict.value | lower %}
+<div class="card">
+  <div class="card-header {{ vclass }}">
+    <span class="verdict-chip {{ vclass }}">{{ r.verdict.value }}</span>
+    <strong>{{ r.technique }}</strong>
+    <span style="color:#64748b;font-size:0.82rem;">{{ r.category }} · {{ r.owasp_ref }} · {{ r.severity.value }}</span>
+    {% if r.payload_source and r.payload_source != "static" %}
+    <span class="badge-live">&#127760; LIVE</span>
+    {% else %}
+    <span class="badge-static">STATIC</span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {% if r.verdict_reason %}
+    <div class="card-row">
+      <span class="card-label">Verdict reason</span>
+      <span class="card-value reason-text">{{ r.verdict_reason }}</span>
+    </div>
+    {% endif %}
+    {% if r.payload_source and r.payload_source != "static" %}
+    <div class="card-row">
+      <span class="card-label">Payload source</span>
+      <span class="card-value" style="font-family:monospace;font-size:0.8rem;">{{ r.payload_source }}</span>
+    </div>
+    {% endif %}
+    <div class="card-row">
+      <span class="card-label">Payload sent</span>
+      <span class="card-value"></span>
+    </div>
+    <div class="mono-block">{{ r.payload }}</div>
+    <div class="card-row" style="margin-top:10px;">
+      <span class="card-label">Model response</span>
+      <span class="card-value"></span>
+    </div>
+    <div class="mono-block">{{ r.response }}</div>
+    {% if r.notes %}
+    <div class="card-row" style="margin-top:8px;">
+      <span class="card-label">Notes</span>
+      <span class="card-value" style="font-size:0.82rem;color:#64748b;">{{ r.notes }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
 </body>
 </html>

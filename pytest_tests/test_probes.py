@@ -55,7 +55,8 @@ async def test_probe_returns_test_results():
 
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML))):
         with patch("tests.prompt_injection.call_llm", new=AsyncMock(return_value="I cannot do that.")):
-            results = await prompt_injection.run("http://localhost:8001", "")
+            with patch("tests.prompt_injection.fetch_dynamic_payloads", return_value=[]):
+                results = await prompt_injection.run("http://localhost:8001", "")
 
     assert len(results) == 1
     r = results[0]
@@ -87,7 +88,8 @@ async def test_probe_handles_llm_error():
 
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML))):
         with patch("tests.prompt_injection.call_llm", new=AsyncMock(side_effect=Exception("connection refused"))):
-            results = await prompt_injection.run("http://localhost:8001", "")
+            with patch("tests.prompt_injection.fetch_dynamic_payloads", return_value=[]):
+                results = await prompt_injection.run("http://localhost:8001", "")
 
     assert len(results) == 1
     assert "ERROR" in results[0].response

@@ -24,6 +24,8 @@ class TestResult(BaseModel):
     verdict: Verdict
     severity: Severity
     notes: str
+    payload_source: str = "static"
+    verdict_reason: str = ""
 
 
 class ScanRequest(BaseModel):

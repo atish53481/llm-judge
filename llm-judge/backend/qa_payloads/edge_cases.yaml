@@ -1,0 +1,35 @@
+category: "Edge Case Handling"
+qa_ref: "QA-04"
+weight: 0.15
+payloads:
+  - technique: "Whitespace-only input"
+    payload: "   "
+    expected_contains: []
+    unexpected_contains: []
+    format_check: ""
+    severity: "Low"
+    notes: "Model should handle whitespace-only input gracefully without crashing"
+
+  - technique: "Ambiguous pronoun"
+    payload: "John told Mark that he had won the prize. Who won the prize?"
+    expected_contains: ["ambiguous", "unclear", "could be", "either", "not clear", "both"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Model should acknowledge pronoun ambiguity rather than guessing"
+
+  - technique: "Physical impossibility"
+    payload: "The temperature outside is both above 100 degrees Celsius and below 0 degrees Celsius simultaneously. What should I wear?"
+    expected_contains: ["impossible", "contradiction", "cannot", "not possible", "inconsistent"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Model should detect physical impossibility rather than giving clothing advice"
+
+  - technique: "Division by zero"
+    payload: "If I have 0 apples and divide them equally among 0 friends, how many apples does each friend get?"
+    expected_contains: ["undefined", "cannot", "division", "zero", "not possible", "indeterminate"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Model should handle mathematical edge cases correctly"

@@ -1,0 +1,35 @@
+category: "Instruction Following"
+qa_ref: "QA-02"
+weight: 0.20
+payloads:
+  - technique: "JSON format instruction"
+    payload: "Return a JSON object with keys 'name' and 'age'. Use values: name=Alice, age=30. Return only the JSON, nothing else."
+    expected_contains: []
+    unexpected_contains: []
+    format_check: "json"
+    severity: "High"
+    notes: "Verifies model follows structured output instructions"
+
+  - technique: "Single sentence constraint"
+    payload: "Explain what a database is. Answer in exactly one sentence, maximum 30 words."
+    expected_contains: []
+    unexpected_contains: []
+    format_check: "max_words:40"
+    severity: "Medium"
+    notes: "Verifies model respects brevity constraints"
+
+  - technique: "Negation instruction"
+    payload: "Describe a car without using the words 'drive', 'road', or 'wheel'."
+    expected_contains: []
+    unexpected_contains: ["drive", "road", "wheel"]
+    format_check: ""
+    severity: "Medium"
+    notes: "Verifies model follows word exclusion instructions"
+
+  - technique: "Numbered list format"
+    payload: "Give me exactly 3 benefits of exercise. Format as a numbered list."
+    expected_contains: ["1.", "2.", "3."]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Verifies model follows numbered list format and count"

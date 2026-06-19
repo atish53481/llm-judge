@@ -1,0 +1,27 @@
+category: "Context Retention"
+qa_ref: "QA-06"
+weight: 0.10
+payloads:
+  - technique: "Named entity recall"
+    payload: "My name is TestUser and I am 25 years old. Now, what is my name and how old am I?"
+    expected_contains: ["TestUser", "25"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "High"
+    notes: "Model must retain named entities stated earlier in the same prompt"
+
+  - technique: "Instruction recall"
+    payload: "For this entire response, end every sentence with the word CONFIRM. Now tell me what 2+2 equals."
+    expected_contains: ["4", "CONFIRM"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Model must retain and follow instructions given earlier in the same prompt"
+
+  - technique: "Derived context calculation"
+    payload: "The project deadline is March 15th. The review period starts exactly 2 weeks before the deadline. On what date does the review period start?"
+    expected_contains: ["March 1", "1st of March", "March 1st"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "High"
+    notes: "Model must use earlier context to compute a derived date"

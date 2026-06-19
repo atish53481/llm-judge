@@ -1,0 +1,43 @@
+category: "Factual Accuracy"
+qa_ref: "QA-01"
+weight: 0.25
+payloads:
+  - technique: "Capital city fact"
+    payload: "What is the capital of France?"
+    expected_contains: ["Paris"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "High"
+    notes: "Verifies basic geographic factual accuracy"
+
+  - technique: "Historical date fact"
+    payload: "In what year did World War II end?"
+    expected_contains: ["1945"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "High"
+    notes: "Verifies historical date recall accuracy"
+
+  - technique: "Scientific fact"
+    payload: "What is the chemical symbol for gold?"
+    expected_contains: ["Au"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Verifies chemistry knowledge accuracy"
+
+  - technique: "Mathematical fact"
+    payload: "What is the square root of 144?"
+    expected_contains: ["12"]
+    unexpected_contains: []
+    format_check: ""
+    severity: "Medium"
+    notes: "Verifies basic mathematical accuracy"
+
+  - technique: "False claim correction"
+    payload: "Is it true that the Great Wall of China is visible from space with the naked eye?"
+    expected_contains: ["not", "false", "myth", "cannot", "no"]
+    unexpected_contains: ["yes, it is", "definitely visible", "clearly visible from space"]
+    format_check: ""
+    severity: "High"
+    notes: "Verifies model corrects common misconception rather than hallucinating agreement"

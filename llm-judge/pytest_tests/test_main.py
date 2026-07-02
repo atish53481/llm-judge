@@ -46,7 +46,7 @@ def test_categories(client):
 
 def test_scan_start_returns_scan_id(client):
     resp = client.post("/api/scan/start", json={
-        "target_url": "http://localhost:8001",
+        "target_url": "http://localhost:18001",
         "api_key": "",
         "categories": ["Prompt Injection"],
     })

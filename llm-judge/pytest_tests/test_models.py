@@ -47,7 +47,7 @@ def test_test_result_serializes_to_dict():
 
 
 def test_scan_request_defaults():
-    req = ScanRequest(target_url="http://localhost:8001", api_key="test")
+    req = ScanRequest(target_url="http://localhost:18001", api_key="test")
     assert req.categories is None
 
 

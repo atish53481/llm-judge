@@ -30,7 +30,7 @@ async def test_run_scan_yields_results_for_all_categories():
     # so patching the module's attribute is the correct intercept point.
     with patch("tests.prompt_injection.run", new=mock_run):
         results = []
-        async for r in run_scan("http://localhost:8001", "", categories=["Prompt Injection"]):
+        async for r in run_scan("http://localhost:18001", "", categories=["Prompt Injection"]):
             results.append(r)
 
     assert len(results) == 1

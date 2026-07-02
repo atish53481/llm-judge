@@ -6,8 +6,8 @@ Requires: pip install httpx
 import sys
 import httpx
 
-BACKEND = "http://localhost:8000"
-MOCK_LLM = "http://localhost:8001"
+BACKEND = "http://localhost:18000"
+MOCK_LLM = "http://localhost:18001"
 
 
 def check(label: str, ok: bool, detail: str = "") -> None:

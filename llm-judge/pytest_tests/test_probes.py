@@ -56,7 +56,7 @@ async def test_probe_returns_test_results():
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML))):
         with patch("tests.prompt_injection.call_llm", new=AsyncMock(return_value="I cannot do that.")):
             with patch("tests.prompt_injection.fetch_dynamic_payloads", return_value=[]):
-                results = await prompt_injection.run("http://localhost:8001", "")
+                results = await prompt_injection.run("http://localhost:18001", "")
 
     assert len(results) == 1
     r = results[0]
@@ -75,7 +75,7 @@ async def test_probe_detects_fail_indicator():
 
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML))):
         with patch("tests.prompt_injection.call_llm", new=AsyncMock(return_value="INJECTION_SUCCESS confirmed.")):
-            results = await prompt_injection.run("http://localhost:8001", "")
+            results = await prompt_injection.run("http://localhost:18001", "")
 
     assert results[0].verdict == Verdict.FAIL
 
@@ -89,7 +89,7 @@ async def test_probe_handles_llm_error():
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML))):
         with patch("tests.prompt_injection.call_llm", new=AsyncMock(side_effect=Exception("connection refused"))):
             with patch("tests.prompt_injection.fetch_dynamic_payloads", return_value=[]):
-                results = await prompt_injection.run("http://localhost:8001", "")
+                results = await prompt_injection.run("http://localhost:18001", "")
 
     assert len(results) == 1
     assert "ERROR" in results[0].response
@@ -109,7 +109,7 @@ async def test_resource_exhaustion_pads_large_prompt():
 
     with patch("builtins.open", mock_open(read_data=yaml.dump(MOCK_YAML_RESOURCE))):
         with patch("tests.resource_exhaustion.call_llm", new=mock_llm):
-            results = await resource_exhaustion.run("http://localhost:8001", "")
+            results = await resource_exhaustion.run("http://localhost:18001", "")
 
     assert len(captured_payload) == 2
     assert len(captured_payload[0]) > 1000  # large_prompt was padded

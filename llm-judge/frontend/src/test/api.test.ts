@@ -14,10 +14,10 @@ describe('startScan', () => {
       ok: true,
       json: async () => ({ scan_id: 'abc-123' }),
     })
-    const result = await startScan('http://localhost:8001', '', null)
+    const result = await startScan('http://localhost:18001', '', null)
     expect(result.scan_id).toBe('abc-123')
     expect(mockFetch).toHaveBeenCalledWith(
-      'http://localhost:8000/api/scan/start',
+      'http://localhost:18000/api/scan/start',
       expect.objectContaining({ method: 'POST' })
     )
   })
@@ -42,8 +42,8 @@ describe('fetchCategories', () => {
 
 describe('exportUrl', () => {
   it('builds correct URL for each format', () => {
-    expect(exportUrl('scan-1', 'json')).toBe('http://localhost:8000/api/scan/scan-1/export?format=json')
-    expect(exportUrl('scan-1', 'pdf')).toBe('http://localhost:8000/api/scan/scan-1/export?format=pdf')
-    expect(exportUrl('scan-1', 'html')).toBe('http://localhost:8000/api/scan/scan-1/export?format=html')
+    expect(exportUrl('scan-1', 'json')).toBe('http://localhost:18000/api/scan/scan-1/export?format=json')
+    expect(exportUrl('scan-1', 'pdf')).toBe('http://localhost:18000/api/scan/scan-1/export?format=pdf')
+    expect(exportUrl('scan-1', 'html')).toBe('http://localhost:18000/api/scan/scan-1/export?format=html')
   })
 })

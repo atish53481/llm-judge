@@ -6,9 +6,9 @@ services:
       context: ./mock-llm
       dockerfile: Dockerfile
     ports:
-      - "8001:8001"
+      - "18001:8001"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -18,7 +18,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "18000:8000"
     depends_on:
       mock-llm:
         condition: service_healthy

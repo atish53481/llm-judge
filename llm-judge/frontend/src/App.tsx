@@ -9,6 +9,7 @@ import {
   Scorecard,
   TechniquePanel,
   ExportBar,
+  TestCaseManager,
 } from './components'
 
 interface ScanState {
@@ -145,6 +146,8 @@ export default function App() {
           onTargetedScan={(cats) => handleScan(cats)}
           onStop={handleStop}
         />
+
+        <TestCaseManager scanType={tab} />
 
         {active.error && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">

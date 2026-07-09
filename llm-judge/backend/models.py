@@ -37,3 +37,17 @@ class ScanRequest(BaseModel):
 class ScanScore(BaseModel):
     categories: dict[str, dict[str, float]]
     overall: float
+
+
+class NewTestCase(BaseModel):
+    technique: str
+    payload: str
+    severity: Severity = Severity.MEDIUM
+    notes: str = ""
+    # Security-only matchers
+    fail_indicators: list[str] = []
+    partial_indicators: list[str] = []
+    # QA-only matchers
+    expected_contains: list[str] = []
+    unexpected_contains: list[str] = []
+    format_check: str = ""

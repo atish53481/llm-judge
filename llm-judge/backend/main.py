@@ -5,11 +5,12 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, Response
-from models import ScanRequest, TestResult, ScanScore
+from models import ScanRequest, TestResult, ScanScore, NewTestCase
 from engine.runner import run_scan, available_categories
 from engine.qa_runner import run_qa_scan, available_qa_categories, QA_CATEGORY_WEIGHTS
 from engine.scorer import score_results, score_results_with_weights
 from engine.reporter import to_json, to_html, to_pdf
+from engine import payload_store
 
 app = FastAPI(title="LLM Security Judge")
 
@@ -213,3 +214,43 @@ async def qa_scan_export(scan_id: str, format: str = "json"):
                         headers={"Content-Disposition": "attachment; filename=qa_report.pdf"})
     else:
         raise HTTPException(400, f"Unknown format: {format}")
+
+
+# ── Test-case management (view / add / delete payloads) ─────────────────────
+
+_SCAN_TYPES = {"security", "qa"}
+
+
+def _require_scan_type(scan_type: str) -> None:
+    if scan_type not in _SCAN_TYPES:
+        raise HTTPException(404, f"Unknown scan type: {scan_type}")
+
+
+@app.get("/api/testcases/{scan_type}")
+async def list_testcases(scan_type: str):
+    _require_scan_type(scan_type)
+    return {"scan_type": scan_type, "categories": payload_store.list_categories(scan_type)}
+
+
+@app.post("/api/testcases/{scan_type}/{category}")
+async def add_testcase(scan_type: str, category: str, tc: NewTestCase):
+    _require_scan_type(scan_type)
+    try:
+        stored = payload_store.add_payload(scan_type, category, tc.model_dump(mode="json"))
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"added": stored}
+
+
+@app.delete("/api/testcases/{scan_type}/{category}/{index}")
+async def delete_testcase(scan_type: str, category: str, index: int):
+    _require_scan_type(scan_type)
+    try:
+        payload_store.delete_payload(scan_type, category, index)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except IndexError as e:
+        raise HTTPException(404, str(e))
+    return {"deleted": index}
